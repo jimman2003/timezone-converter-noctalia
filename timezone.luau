@@ -18,6 +18,7 @@ local offsets = {
     CST = -6,
     EST = -5,
     AST = -4,
+    GR = 2
 }
 
 local function formatTime(totalMinutes)
