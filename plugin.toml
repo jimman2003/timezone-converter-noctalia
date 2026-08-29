@@ -9,7 +9,7 @@ description = "Convert a time between common UTC offsets from the launcher"
 [[launcher_provider]]
 id = "timezone"
 entry = "timezone.luau"
-prefix = "tz"
+prefix = ""
 glyph = "clock"
-include_in_global_search = false
+include_in_global_search = true
 debounce_ms = 0

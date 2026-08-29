@@ -6,6 +6,7 @@ local offsets = {
     WET = 0,
     CET = 1,
     EET = 2,
+    GR = 2,
     MSK = 3,
     IST = 5.5,
     JST = 9,
@@ -18,7 +19,8 @@ local offsets = {
     CST = -6,
     EST = -5,
     AST = -4,
-    GR = 2
+    EDT = -4,
+    
 }
 
 local function formatTime(totalMinutes)
