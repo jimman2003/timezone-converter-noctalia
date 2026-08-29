@@ -1,14 +1,85 @@
-local timezones={
-	"PST" = 3
+-- Fixed UTC offsets. Region names such as Europe/Athens are intentionally not
+-- accepted because their offset depends on daylight-saving rules.
+local offsets = {
+    UTC = 0,
+    GMT = 0,
+    WET = 0,
+    CET = 1,
+    EET = 2,
+    MSK = 3,
+    IST = 5.5,
+    JST = 9,
+    AEST = 10,
+    NZST = 12,
+    HST = -10,
+    AKST = -9,
+    PST = -8,
+    MST = -7,
+    CST = -6,
+    EST = -5,
+    AST = -4,
 }
 
+local function formatTime(totalMinutes)
+    totalMinutes = totalMinutes % (24 * 60)
+    local hour = math.floor(totalMinutes / 60)
+    local minute = totalMinutes % 60
+    return string.format("%02d:%02d", hour, minute)
+end
 
+local function help(query, message)
+    launcher.setResults(query, {
+        {
+            id = "help",
+            title = message,
+            subtitle = "Example: 09:30 PST to EET",
+            glyph = "clock",
+        },
+    })
+end
+
+function onQuery(query)
+    local text = string.upper(query):gsub("^%s+", ""):gsub("%s+$", "")
+    if text == "" then
+        help(query, "Convert a time between time zones")
+        return
+    end
+
+    local hourText, minuteText, source, target =
+        text:match("^(%d%d?):(%d%d)%s+([A-Z]+)%s+TO%s+([A-Z]+)$")
+    if hourText == nil then
+        hourText, source, target = text:match("^(%d%d?)%s+([A-Z]+)%s+TO%s+([A-Z]+)$")
+        minuteText = "0"
+    end
+
+    local hour = tonumber(hourText)
+    local minute = tonumber(minuteText)
+    if hour == nil or minute == nil or hour > 23 or minute > 59 then
+        help(query, "Use HH:MM SOURCE to TARGET")
+        return
+    end
+
+    local sourceOffset = offsets[source]
+    local targetOffset = offsets[target]
+    if sourceOffset == nil or targetOffset == nil then
+        help(query, "Unknown time zone abbreviation")
+        return
+    end
+
+    local converted = hour * 60 + minute + (targetOffset - sourceOffset) * 60
+    local result = formatTime(converted)
+    launcher.setResults(query, {
+        {
+            id = result,
+            title = result .. " " .. target,
+            subtitle = formatTime(hour * 60 + minute) .. " " .. source,
+            glyph = "clock",
+        },
+    })
+end
 
 function onActivate(id)
-	local timezone = id:match("(PST)")
-	if timezone then
-	    launcher.setResult(id,timezones[timezone])
-
-	end
-	
+    if id ~= "help" then
+        noctalia.copyToClipboard(id)
+    end
 end
