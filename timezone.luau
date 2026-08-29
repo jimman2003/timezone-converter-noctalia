@@ -6,8 +6,9 @@ local timezones={
 
 function onActivate(id)
 	local timezone = id:match("(PST)")
-	if timezone
-		return timezones["PST"]
+	if timezone then
+	    launcher.setResult(id,timezones[timezone])
+
 	end
 	
 end

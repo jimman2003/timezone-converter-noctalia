@@ -3,7 +3,7 @@ name = "Timezone Converter"
 version  = "0.0.1"
 plugin_api   = 3          
 author       = "me"
-icon="clock"
+icon = "clock"
 
 [[launcher_provider]]
 id='timezone'
