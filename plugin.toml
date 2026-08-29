@@ -1,0 +1,13 @@
+id = "jimman/timezone-converter"
+name = "Timezone Converter"
+version  = "0.0.1"
+plugin_api   = 3          
+author       = "me"
+icon="clock"
+
+[[launcher_provider]]
+id='timezone'
+entry='timezone.luau'
+#glyph = "code"
+include_in_global_search = false
+debounce_ms = 0
