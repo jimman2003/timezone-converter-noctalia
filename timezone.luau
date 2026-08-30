@@ -51,13 +51,7 @@ local function help(query, message)
     })
 end
 
-function onQuery(query)
-    local text = string.upper(query):gsub("^%s+", ""):gsub("%s+$", "")
-    if text == "" then
-        help(query, "Convert a time between time zones")
-        return
-    end
-
+local function parseTime(text)
     local hourText, minuteText, meridiem, source, target =
         text:match("^(%d%d?):(%d%d)%s*([AP]M)%s+([A-Z]+)%s+TO%s+([A-Z]+)$")
     if hourText == nil then
@@ -79,8 +73,7 @@ function onQuery(query)
     if hour == nil or minute == nil or minute > 59
         or (meridiem ~= nil and (hour < 1 or hour > 12))
         or (meridiem == nil and hour > 23) then
-        help(query, "Use HH:MM or H:MM AM/PM, then SOURCE to TARGET")
-        return
+        return nil
     end
 
     if meridiem ~= nil then
@@ -88,6 +81,22 @@ function onQuery(query)
         if meridiem == "PM" then
             hour = hour + 12
         end
+    end
+
+    return hour, minute, source, target
+end
+
+function onQuery(query)
+    local text = string.upper(query):gsub("^%s+", ""):gsub("%s+$", "")
+    if text == "" then
+        help(query, "Convert a time between time zones")
+        return
+    end
+
+    local hour, minute, source, target = parseTime(text)
+    if hour == nil then
+        help(query, "Use HH:MM or H:MM AM/PM, then SOURCE to TARGET")
+        return
     end
 
     local sourceOffset = offsets[source]
