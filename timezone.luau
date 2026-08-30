@@ -45,7 +45,7 @@ local function help(query, message)
         {
             id = "help",
             title = message,
-            subtitle = "Example: 09:30 PST to EET",
+            subtitle = "Example: 09:30 PST to EET or 9:30 PM PST to EET",
             glyph = "clock",
         },
     })
@@ -58,8 +58,17 @@ function onQuery(query)
         return
     end
 
-    local hourText, minuteText, source, target =
-        text:match("^(%d%d?):(%d%d)%s+([A-Z]+)%s+TO%s+([A-Z]+)$")
+    local hourText, minuteText, meridiem, source, target =
+        text:match("^(%d%d?):(%d%d)%s*([AP]M)%s+([A-Z]+)%s+TO%s+([A-Z]+)$")
+    if hourText == nil then
+        hourText, meridiem, source, target =
+            text:match("^(%d%d?)%s*([AP]M)%s+([A-Z]+)%s+TO%s+([A-Z]+)$")
+        minuteText = "0"
+    end
+    if hourText == nil then
+        hourText, minuteText, source, target =
+            text:match("^(%d%d?):(%d%d)%s+([A-Z]+)%s+TO%s+([A-Z]+)$")
+    end
     if hourText == nil then
         hourText, source, target = text:match("^(%d%d?)%s+([A-Z]+)%s+TO%s+([A-Z]+)$")
         minuteText = "0"
@@ -67,9 +76,18 @@ function onQuery(query)
 
     local hour = tonumber(hourText)
     local minute = tonumber(minuteText)
-    if hour == nil or minute == nil or hour > 23 or minute > 59 then
-        help(query, "Use HH:MM SOURCE to TARGET")
+    if hour == nil or minute == nil or minute > 59
+        or (meridiem ~= nil and (hour < 1 or hour > 12))
+        or (meridiem == nil and hour > 23) then
+        help(query, "Use HH:MM or H:MM AM/PM, then SOURCE to TARGET")
         return
+    end
+
+    if meridiem ~= nil then
+        hour = hour % 12
+        if meridiem == "PM" then
+            hour = hour + 12
+        end
     end
 
     local sourceOffset = offsets[source]
