@@ -51,20 +51,20 @@ local function help(query, message)
     })
 end
 
-local function parseTime(text)
-    local hourText, minuteText, meridiem, source, target =
-        text:match("^(%d%d?):(%d%d)%s*([AP]M)%s+([A-Z]+)%s+TO%s+([A-Z]+)$")
-    if hourText == nil then
-        hourText, meridiem, source, target =
-            text:match("^(%d%d?)%s*([AP]M)%s+([A-Z]+)%s+TO%s+([A-Z]+)$")
-        minuteText = "0"
+local function parseConversion(text)
+    local timeText, source, target = text:match("^(.-)%s+([A-Z]+)%s+TO%s+([A-Z]+)$")
+    if timeText == nil then
+        return nil
     end
-    if hourText == nil then
-        hourText, minuteText, source, target =
-            text:match("^(%d%d?):(%d%d)%s+([A-Z]+)%s+TO%s+([A-Z]+)$")
+
+    local clock, meridiem = timeText:match("^(.-)%s*([AP]M)$")
+    if clock == nil then
+        clock = timeText
     end
+
+    local hourText, minuteText = clock:match("^(%d%d?):(%d%d)$")
     if hourText == nil then
-        hourText, source, target = text:match("^(%d%d?)%s+([A-Z]+)%s+TO%s+([A-Z]+)$")
+        hourText = clock:match("^(%d%d?)$")
         minuteText = "0"
     end
 
@@ -83,7 +83,7 @@ local function parseTime(text)
         end
     end
 
-    return hour, minute, source, target
+    return hour * 60 + minute, source, target
 end
 
 function onQuery(query)
@@ -93,8 +93,8 @@ function onQuery(query)
         return
     end
 
-    local hour, minute, source, target = parseTime(text)
-    if hour == nil then
+    local sourceMinutes, source, target = parseConversion(text)
+    if sourceMinutes == nil then
         help(query, "Use HH:MM or H:MM AM/PM, then SOURCE to TARGET")
         return
     end
@@ -106,13 +106,13 @@ function onQuery(query)
         return
     end
 
-    local converted = hour * 60 + minute + (targetOffset - sourceOffset) * 60
+    local converted = sourceMinutes + (targetOffset - sourceOffset) * 60
     local result = formatTime(converted)
     launcher.setResults(query, {
         {
             id = result,
             title = result .. " " .. target,
-            subtitle = formatTime(hour * 60 + minute) .. " " .. source,
+            subtitle = formatTime(sourceMinutes) .. " " .. source,
             glyph = "clock",
         },
     })
